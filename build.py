@@ -66,7 +66,7 @@ IC={"ticket":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a1 1 0
 "phone":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>'}
 home=f'''
 <div class="hero"><div class="wrap hero-grid"><div class="hero-main">
-<h1>Para onde vai hoje?</h1>
+<h1>Para onde queres ir, meu tropa?</h1>
 <p class="lead">Ligações Rápidas a Lisboa, carreiras interurbanas e urbanas no centro do país.</p>
 <form id="finder" class="finder">
 <label>De<select id="from"></select></label>
