@@ -1,0 +1,8 @@
+{
+  "name": "rodotejo-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Novo site da Rodoviária do Tejo e servidor dos formulários",
+  "scripts": { "start": "node servidor-formularios.js", "build": "python3 build.py" },
+  "engines": { "node": ">=18" }
+}
