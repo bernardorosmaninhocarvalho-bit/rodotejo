@@ -55,6 +55,7 @@ Testado aqui, em local: validação e recusas, anti-CSRF, injeção de linha nov
 
 ## Render (pré-publicação)
 - Tipo: **Web Service**, ambiente Node. Comando de arranque: `npm start`.
-- Variáveis no painel do Render (nunca no repositório): `HOST=0.0.0.0`, `TRUST_PROXY=1`, `HSTS=1`, `PUBLIC_ORIGIN=https://<endereço-do-render>`, mais as de e-mail e `ADMIN_TOKEN` quando forem definidas.
+- O servidor deteta o Render (variáveis `RENDER` e `PORT`) e ouve em todas as interfaces, confiando no proxy do Render. Verificação de saúde: `/healthz`.
+- Variáveis no painel do Render (nunca no repositório): `HSTS=1`, `PUBLIC_ORIGIN=https://<endereço-do-render>`, mais as de e-mail e `ADMIN_TOKEN` quando forem definidas.
 - A porta é dada pelo Render através de `PORT`, que o servidor já lê.
 - O disco do Render é apagado a cada novo arranque, a menos que se junte um disco persistente. Sem ele, as respostas guardadas perdem-se.

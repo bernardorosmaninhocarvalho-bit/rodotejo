@@ -35,11 +35,13 @@ const os = require('os');
 
 const env = process.env;
 const PORT = Number(env.PORT || 3000);
-const HOST = env.HOST || '127.0.0.1';
+// Em alojamentos como o Render (que definem RENDER e PORT) tem de ouvir em todas as interfaces; em local, só em 127.0.0.1.
+const HOSTED = Boolean(env.RENDER || env.PORT);
+const HOST = env.HOST || (HOSTED ? '0.0.0.0' : '127.0.0.1');
 const HTML_FILE = env.HTML_FILE || path.join(__dirname, 'index.html');
 const DATA_DIR = env.DATA_DIR || path.join(__dirname, 'dados');
 const PUBLIC_ORIGIN = env.PUBLIC_ORIGIN ? new URL(env.PUBLIC_ORIGIN).origin : '';
-const TRUST_PROXY = env.TRUST_PROXY === '1';
+const TRUST_PROXY = env.TRUST_PROXY ? env.TRUST_PROXY === '1' : Boolean(env.RENDER);
 const HSTS = env.HSTS === '1';
 const MAX_BODY = 20 * 1024;
 const RATE_MAX = Number(env.RATE_MAX || 5);
@@ -404,6 +406,7 @@ const server = http.createServer((req, res) => {
       if (req.method !== 'GET') return send(res, 405, { erro: 'Método não permitido.' }, { Allow: 'GET' });
       return handleExport(req, res, ex[1]);
     }
+    if (url === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) { res.writeHead(200, { ...SEC, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(req.method === 'HEAD' ? undefined : 'ok'); }
     if (url === '/' && (req.method === 'GET' || req.method === 'HEAD')) return servePage(req, res);
     res.writeHead(404, { ...SEC, 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Não encontrado.');
