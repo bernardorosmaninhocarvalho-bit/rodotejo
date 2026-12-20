@@ -6,7 +6,7 @@ lines=[
  ("Laranja","#d96a0b","Santarém – Lisboa",U+"rapida_linha_laranja.pdf",
   ["Lisboa (Campo Grande, Terminal 2)","Cartaxo","Santarém","Almeirim","Alpiarça","Chamusca"]),
  ("Vermelha","#c62f35","Rio Maior – Lisboa",U+"rapida_linha_vermelha.pdf",
-  ["Lisboa (Campo Grande, Terminal 2)","Lisboa (Gare do Oriente, Cais 29)","Alcoentre","Rio Maior"]),
+  ["Lisboa (Campo Grande, Terminal 2)","Lisboa (Gare do Oriente, Cais 29)","Alcoentre","Vale de Judeus","Rio Maior"]),
  ("Verde","#23804a","Caldas da Rainha – Lisboa",U+"rapida_linha_verde.pdf",
   ["Lisboa (Campo Grande, Terminal 2)","Bombarral","Óbidos","Caldas da Rainha (Expoeste)","Caldas da Rainha (Terminal Rodoviário)"]),
  ("Azul","#1f6fb2","Peniche – Lourinhã – Lisboa",U+"rapida_linha_azul.pdf",
@@ -40,6 +40,32 @@ term_cards="".join(
  (f'<p><a class="link" href="tel:+351{t.replace(" ","")}">{t}</a>{"<br><small>chamada para a rede "+k+" nacional</small>" if k else ""}</p>' if t else "")+"</article>"
  for n,a,t,k,hs in terms)
 
+
+
+# Horários e preços lidos do PDF oficial de cada Rápida (ver nota no fim). Só entra aqui o que consta no PDF.
+HOR={"Vermelha":dict(
+ vig_h="13 de abril de 2026", vig_p="1 de janeiro de 2026", dias="Dias úteis",
+ sentidos=[("Rio Maior → Lisboa",[("Rio Maior","06:50"),("Vale de Judeus","07:10"),("Alcoentre","07:15"),("Lisboa (Gare do Oriente)","08:00"),("Lisboa (Campo Grande)","08:15")]),
+           ("Lisboa → Rio Maior",[("Lisboa (Campo Grande)","18:30"),("Lisboa (Gare do Oriente)","18:45"),("Alcoentre","19:30"),("Vale de Judeus","19:35"),("Rio Maior","19:55")])],
+ precos=[("Rio Maior → Lisboa (Campo Grande)",["9,55","4,80","7,65","8,15","13,85","83,55","95,30"]),
+         ("Alcoentre → Lisboa (Campo Grande)",["9,20","4,60","7,35","7,80","13,85","82,05","93,80"])],
+ notas=["Horários sujeitos a alterações nos períodos de férias e épocas festivas.",
+        "Meio bilhete: para crianças dos 4 aos 12 anos. Menores de 4 anos viajam grátis.",
+        "O passe combinado permite usar também os serviços do Metro e da Carris em Lisboa (Coroa L).",
+        "Preços no âmbito do PART, o Programa de Apoio à Redução Tarifária.",
+        "O bilhete de ida e volta só existe para viagens com origem ou destino em Lisboa, e a volta tem de ser feita no mesmo dia.",
+        "Preço promocional do bilhete de ida e volta até 31 de dezembro de 2026.",
+        "Os preços estão sujeitos a alterações. Confirme a validade junto das bilheteiras.",
+        "O bilhete (inteiro, meio, jovem, 3.ª idade e ida e volta) pode ser comprado a bordo ou nas bilheteiras da RodoLezíria."])}
+PCOLS=["Inteiro","Meio","3.ª idade","Jovem","Ida e volta","Mensal normal","Mensal combinado"]
+def hor_card(n,c,r,st):
+    h=HOR[n]
+    dirs="".join(f'<div><h4>{t}</h4><table class="hr"><tr><th>Paragem</th><th>Hora</th></tr>'+"".join(f"<tr><td>{p}</td><td>{x}</td></tr>" for p,x in rows)+"</table></div>" for t,rows in h["sentidos"])
+    pr='<div class="scroll"><table><tr><th>Percurso</th>'+"".join(f"<th>{x}</th>" for x in PCOLS)+"</tr>"+"".join(f"<tr><th>{o}</th>"+"".join(f"<td>{v} €</td>" for v in vals)+"</tr>" for o,vals in h["precos"])+"</table></div>"
+    nt="".join(f"<li>{x}</li>" for x in h["notas"])
+    return (f'<article class="card line full" id="linha-{n.lower()}" tabindex="-1" style="--l:{c}"><span class="tag">Rápida {n}</span><h3>{r}</h3>'
+      f'<p class="note">{h["dias"]}. Horário em vigor desde {h["vig_h"]}.</p><div class="hgrid">{dirs}</div>'
+      f'<h4>Preços</h4><p class="note">Preços em vigor desde {h["vig_p"]}.</p>{pr}<ul class="notes">{nt}</ul></article>')
 
 def route_svg():
     ys=[78,152,226,300]; x0,x1=128,446
@@ -108,7 +134,7 @@ urb=[("Santarém",""),("Torres Novas",""),("Tomar",""),("Abrantes",""),("Cartaxo
 DESC={"Santarém":"Rede urbana (Scalabus).","Torres Novas":"Rede urbana (TUT).","Tomar":"Rede urbana (TUT).","Abrantes":"Rede urbana (TUA).","Cartaxo":"Rede urbana (TUC).","Fátima – Ourém":"Rede urbana de Fátima-Ourém.","Leiria":"Rede urbana (Mobilis), operada pela Rodoviária do Lis."}
 ucards="".join(card(n,DESC.get(n,"Rede urbana."),ext(u,"Site do serviço") if u else '<span class="soon">Horários a integrar</span>') for n,u in urb)
 horarios=f"""<div class="wrap"><h1>Horários e linhas</h1>
-<h2>Rápidas</h2><div class="grid">{"".join(f'<article class="card line" id="linha-{n.lower()}" tabindex="-1" style="--l:{c}"><span class="tag">Rápida {n}</span><h3>{r}</h3><ol class="stops">'+"".join(f"<li>{x}</li>" for x in st)+'</ol><span class="soon">Horários a integrar</span></article>' for n,c,r,u,st in lines)}</div>
+<h2>Rápidas</h2><div class="grid">{"".join(hor_card(n,c,r,st) if n in HOR else f'<article class="card line" id="linha-{n.lower()}" tabindex="-1" style="--l:{c}"><span class="tag">Rápida {n}</span><h3>{r}</h3><ol class="stops">'+"".join(f"<li>{x}</li>" for x in st)+'</ol><span class="soon">Horários a integrar</span></article>' for n,c,r,u,st in lines)}</div>
 <h2>Urbanas</h2><div class="grid">{ucards}</div>
 <h2>Interurbanas</h2><p>Carreiras interurbanas em 18 concelhos: Abrantes, Almeirim, Alpiarça, Alvaiázere, Azambuja, Cartaxo, Chamusca, Constância, Ferreira do Zêzere, Golegã, Entroncamento, Mação, Rio Maior, Santarém, Sardoal, Tomar, Torres Novas e Vila Nova da Barquinha, e ligação ao Carregado (concelho de Alenquer). Para horários, ligue <a class="link" href="tel:+351249787878">249 78 78 78</a> (8h–21h, rede fixa nacional).</p>
 <p class="note">Os horários podem mudar nas férias escolares e épocas festivas.</p></div>"""
@@ -335,6 +361,11 @@ footer{background:var(--navy);color:#c9d3ee;padding:44px 0 36px;font-size:.95rem
 @media(max-width:720px){.finder{grid-template-columns:1fr}#swap{width:100%}.form{grid-template-columns:1fr}.hero{padding:30px 0 80px}.acc summary{grid-template-columns:1fr auto}.acc summary p{grid-column:1/-1;order:3}.grid.wide{grid-template-columns:1fr}h2{margin-top:48px}}
 @media(max-width:520px){.quick{grid-template-columns:1fr}.quick a{border-left:0!important;border-top:1px solid var(--bd)}.quick a:first-child{border-top:0}.brand img{height:52px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rt .tk,.rt .dot,.rt .end,.rt text{animation:none!important}}
+.line.full{grid-column:1/-1}.line.full h4{margin:18px 0 6px;font-size:1rem;color:var(--navy)}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.hgrid>div{min-width:0}
+table.hr{background:var(--paper);border:1px solid var(--bd);border-radius:8px;overflow:hidden}table.hr td:last-child,table.hr th:last-child{text-align:right;font-weight:700}
+.notes{margin:14px 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px;font-size:.92rem;color:#2b3a4e}
+@media(max-width:720px){.hgrid{grid-template-columns:1fr}}
 '''
 
 js='''
